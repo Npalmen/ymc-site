@@ -66,6 +66,11 @@
   --space-section-large: clamp(6rem, 12vw, 10rem);
   --space-section-quiet: clamp(2.5rem, 5vw, 4rem);
   --space-section-expressive: clamp(5.5rem, 11vw, 9.5rem);
+  /* Shared page rhythm: every content band uses one of these so headings never sit on a background break. */
+  --space-section-y: clamp(3.5rem, 7vw, 5rem);
+  --space-section-flow: clamp(2.5rem, 5vw, 3.5rem);
+  --space-page-top: clamp(2rem, 4vw, 3.5rem);
+  --space-hero-end: clamp(2rem, 4vw, 3rem);
 
   /* Radius — card and pill added for the client-directed Adviora language */
   --radius-none: 0;
@@ -92,5 +97,7 @@
   /* Shadows — restrained depth */
   --shadow-subtle: 0 1px 2px rgb(44 40 32 / 5%);
   --shadow-soft: 0 12px 40px rgb(44 40 32 / 7%);
+  /* Yellow glow used by the lesson package cards on hover and by the Tjänster menu. */
+  --shadow-brand-glow: 0 18px 42px rgb(247 192 6 / 24%);
   --shadow-inset-warm: inset 0 1px 0 rgb(255 255 255 / 35%);
 }

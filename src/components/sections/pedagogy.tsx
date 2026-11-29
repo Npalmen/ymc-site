@@ -13,7 +13,7 @@ const icons: Record<string, string> = {
 
 export function Pedagogy({ data = pedagogy }: { data?: typeof pedagogy }) {
   return (
-    <section className="bg-canvas py-14 sm:py-20" aria-labelledby="pedagogy-title">
+    <section className="bg-canvas py-[var(--space-section-y)]" aria-labelledby="pedagogy-title">
       <Container>
         <Pill>{data.eyebrow}</Pill>
         <h2 id="pedagogy-title" className="text-section mt-5 max-w-[18em]"><RichLine parts={data.title} /></h2>

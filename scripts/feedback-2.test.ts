@@ -60,7 +60,7 @@ test("only the old placeholder introduction is removed; editor text survives", (
   assert.equal(reviewIntro(null), "");
   assert.equal(reviewIntro("Biims ingress"), "Biims ingress");
   const next = apply({ _id: "homePage", _type: "homePage", _rev: "r", reviews: { title: "Egen rubrik", note: legacyReviewIntro } });
-  assert.deepEqual(next.reviews, { title: "Egen rubrik", note: "", linkLabel: "Läs verifierade omdömen på Trustpilot" });
+  assert.deepEqual(next.reviews, { title: "Egen rubrik", note: "", linkLabel: "Läs fler omdömen på Trustpilot" });
 });
 
 test("editor fields have valid, discoverable Studio groups", () => {

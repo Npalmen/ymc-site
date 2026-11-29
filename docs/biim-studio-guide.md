@@ -49,3 +49,18 @@ npm run sanity:migrate:feedback2 -- --apply
 Feedback-2-migreringen inkluderar också PR #6:s fältuppdateringar. Den kan alltså köras ensam, och båda kommandona är testade för säker omkörning. Befintlig redaktionell text och `_key` bevaras. Den gamla standardingressen om recensionsplatshållare töms; egna ingresser bevaras. Publicerade dokument och befintliga utkast uppdateras separat. Säkerhetskopia skrivs lokalt till ignorerade `.audit-temp/` före ändring; revisionskontroll stoppar samtidig överskrivning.
 
 `npm run sanity:seed` är för ett nytt dataset och skapar bara saknade dokument. Använd migreringen för befintliga dokument. Efter innehållsuppdateringen: uppdatera innehållscachen via befintligt revalideringsflöde eller gör en ny build/deploy. Kontrollera sedan pedagogikpunkterna och kurskorttexterna i Studio och på sajten.
+
+## Nytt i spacing-pass
+
+- **Startsidans topp:** *Bakgrundsbild (hela bredden)* fyller hela toppen. *Bild i förgrunden (valfri)* visas bara när den är ifylld och är tänkt för en urklippt PNG utan ram; slå på *Visa förgrundsbilden i en ram* om bilden ska ligga i en ram.
+- **Omdömen:** varje omdöme har *Visa*, *Källa* och kryssrutan *Exempel, inte ett riktigt omdöme*. Exempel visas aldrig. Under Startsida → Recensioner väljer och ordnar du omdömen; tom lista visar alla riktiga omdömen. Hela sektionen döljs när det inte finns något riktigt omdöme. Länken *Läs fler omdömen på Trustpilot* går till *Trustpilot-länk* under Webbplatsinställningar och visas bara när den är ifylld.
+- **Också inom sången (Sånglektioner):** egen av/på-knapp, rubrik, ingress, kort som kan läggas till, tas bort och ordnas, samt en valfri länk.
+- **Sidfot (Webbplatsinställningar → Sidfot):** *Länkkolumner* med rubrik och länkar (lägg till, ta bort, dra för att ordna; tom lista visar standardkolumnerna). Av/på-knappar för om-text, adress, studiorad, telefon, e-post och Trustpilot. Länkar till dolda sidor visas aldrig.
+- **Tomma fält:** där en text har en *Visa …*-knapp används knappen för att dölja; ett tomt fält visar standardtexten.
+
+Engångsmigrering för startsidans bild (förhandsgranska först, kör sedan med token):
+
+```bash
+npx tsx scripts/migrate-hero-background.ts
+SANITY_API_TOKEN=… npx tsx scripts/migrate-hero-background.ts --apply
+```

@@ -21,7 +21,7 @@ export function PrinciplesCard({
         <h2 className="text-section mt-5 max-w-[14em]">
           <RichLine parts={principles.title} tone="brand" />
         </h2>
-        <ol className="mt-10 grid grid-cols-2 auto-rows-fr gap-x-4 gap-y-8 border-t border-white/10 pt-8">
+        <ol className="mt-10 grid grid-cols-1 gap-y-8 min-[480px]:grid-cols-2 min-[480px]:auto-rows-fr min-[480px]:gap-x-6 lg:gap-x-10 border-t border-white/10 pt-8">
           {[...principles.items].sort((a, b) => Number(a.n) - Number(b.n)).map((item) => (
             <li key={item.n} className="min-w-0">
               <p className="font-sans text-2xl font-semibold text-brand">{item.n}</p>

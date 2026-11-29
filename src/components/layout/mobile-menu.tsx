@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
-import { bookingNavigation, serviceGroups, topLinks, type NavLink, type ServiceGroup } from "@/content/navigation";
+import { bookingNavigation, menuChildren, serviceGroups, topLinks, type NavLink, type ServiceGroup } from "@/content/navigation";
 import { site } from "@/content/site";
 
 type MobileMenuProps = {
@@ -106,9 +106,9 @@ export function MobileMenu({
                   >
                     {group.label}
                   </Link>
-                  {group.children.length > 0 ? (
+                  {menuChildren(group).length > 0 ? (
                     <ul className="mt-1.5 flex flex-col">
-                      {group.children.map((child) => (
+                      {menuChildren(group).map((child) => (
                         <li key={child.href}>
                           <Link
                             href={child.href}

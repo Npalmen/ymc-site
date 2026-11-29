@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
-import { bookingNavigation, serviceGroups, topLinks } from "@/content/navigation";
+import { bookingNavigation, menuChildren, serviceGroups, topLinks } from "@/content/navigation";
 import { Wordmark } from "@/components/brand/wordmark";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 
@@ -54,7 +54,8 @@ function MenuIcon({ open }: { open: boolean }) {
 function ServiceChildren({ group, onNavigate }: { group: (typeof serviceGroups)[number]; onNavigate: () => void }) {
   const [open, setOpen] = useState(false);
   const id = useId();
-  if (!group.children.length) return null;
+  const children = menuChildren(group);
+  if (!children.length) return null;
   return (
     <div onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}
       onFocus={() => setOpen(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
@@ -63,16 +64,26 @@ function ServiceChildren({ group, onNavigate }: { group: (typeof serviceGroups)[
         Utforska {group.label.toLocaleLowerCase("sv")} <span aria-hidden className={cn("text-lg transition-transform", open && "rotate-180")}>▾</span>
       </button>
       <ul id={id} hidden={!open} className="px-3 pb-1">
-        {group.children.map((child) => <li key={child.href}><Link href={child.href} onClick={onNavigate}
+        {children.map((child) => <li key={child.href}><Link href={child.href} onClick={onNavigate}
           className="inline-flex min-h-11 items-center text-body-sm text-ink-muted hover:text-accent">{child.label}</Link></li>)}
       </ul>
     </div>
   );
 }
 
+/** Hover intent: the menu stays open while the pointer travels from the trigger to the panel. */
+const MENU_CLOSE_DELAY_MS = 200;
+
 function ServicesMenu({ groups }: { groups: typeof serviceGroups }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = null;
+  };
+  const isMouse = (event: React.PointerEvent) => event.pointerType === "mouse";
+  useEffect(() => cancelClose, []);
   const pathname = usePathname();
   const panelId = useId();
   const active = pathname.startsWith("/tjanster");
@@ -99,8 +110,16 @@ function ServicesMenu({ groups }: { groups: typeof serviceGroups }) {
       className="relative"
       onFocus={() => setOpen(true)}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
+      onPointerEnter={(event) => {
+        if (!isMouse(event)) return;
+        cancelClose();
+        setOpen(true);
+      }}
+      onPointerLeave={(event) => {
+        if (!isMouse(event)) return;
+        cancelClose();
+        closeTimer.current = setTimeout(() => setOpen(false), MENU_CLOSE_DELAY_MS);
+      }}
     >
       <button
         type="button"
@@ -121,18 +140,18 @@ function ServicesMenu({ groups }: { groups: typeof serviceGroups }) {
       <div
         id={panelId}
         hidden={!open}
-        className="absolute right-0 top-[calc(100%-0.25rem)] z-50 w-[min(24rem,70vw)] pt-3"
+        className="services-menu-panel absolute right-0 top-full z-50 w-[min(22rem,70vw)] pt-2"
       >
-        <div className="rounded-[var(--radius-card)] border border-border bg-surface p-3 shadow-[var(--shadow-soft)]">
+        <div className="rounded-[var(--radius-card)] border border-brand/30 bg-surface p-2.5 shadow-[var(--shadow-brand-glow)]">
           <ul className="flex flex-col">
             {groups.map((group) => (
-              <li key={group.href} className="border-b border-border/80 py-2 last:border-b-0">
+              <li key={group.href} className="border-b border-border/80 py-1.5 last:border-b-0">
                 <Link
                   href={group.href}
                   onClick={() => setOpen(false)}
-                  className="block rounded-xl px-3 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
+                  className="block rounded-xl px-3 py-1.5 hover:bg-brand-soft/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus)]"
                 >
-                  <span className="block font-sans text-xl text-ink">{group.label}</span>
+                  <span className="block font-sans text-[1.0625rem] font-medium leading-snug text-ink">{group.label}</span>
                   <span className="text-meta mt-0.5 block">{group.description}</span>
                 </Link>
                 <ServiceChildren key={open ? "open" : "closed"} group={group} onNavigate={() => setOpen(false)} />

@@ -2,16 +2,9 @@
 
 import { useRef } from "react";
 
-type ReviewItem = {
-  id: string;
-  quote: string;
-  name: string;
-  role: string;
-  rating?: number | null;
-  placeholder?: boolean;
-};
+import type { PublicReview } from "@/content/reviews";
 
-export function ReviewCarousel({ items }: { items: ReviewItem[] }) {
+export function ReviewCarousel({ items }: { items: PublicReview[] }) {
   const scroller = useRef<HTMLUListElement>(null);
 
   function move(direction: -1 | 1) {
@@ -27,7 +20,7 @@ export function ReviewCarousel({ items }: { items: ReviewItem[] }) {
       <ul
         ref={scroller}
         className="review-scroller flex list-none gap-5 overflow-x-auto"
-        aria-label="Platshållare för omdömen"
+        aria-label="Omdömen"
       >
         {items.map((review) => (
           <li key={review.id} className="review-card w-[min(100%,20rem)] shrink-0 snap-center list-none sm:w-[22rem]">
@@ -35,34 +28,38 @@ export function ReviewCarousel({ items }: { items: ReviewItem[] }) {
               <p className="font-display text-5xl leading-none text-brand" aria-hidden>
                 ”
               </p>
-              <p className="absolute right-5 top-6 text-[0.75rem] font-semibold uppercase tracking-[0.14em] text-accent">
-                {review.placeholder === false && review.rating ? `${review.rating} av 5` : "Betyg saknas"}
-              </p>
+              {review.rating ? (
+                <p className="absolute right-5 top-6 text-[0.8rem] tracking-[0.12em] text-brand" aria-label={`Betyg ${review.rating} av 5`}>
+                  <span aria-hidden>{"★".repeat(review.rating)}<span className="text-border-strong">{"★".repeat(5 - review.rating)}</span></span>
+                </p>
+              ) : null}
               <p className="mt-3 text-[1.05rem] leading-relaxed text-ink">{review.quote}</p>
               <div className="mt-6 flex items-center gap-3 border-t border-border pt-4">
                 <span
-                  className="flex size-11 items-center justify-center rounded-full bg-canvas-deep font-sans text-lg text-ink-muted"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-full bg-canvas-deep font-sans text-lg font-semibold text-ink-muted"
                   aria-hidden
                 >
-                  –
+                  {review.name.charAt(0).toLocaleUpperCase("sv")}
                 </span>
-                <div>
+                <div className="min-w-0">
                   <p className="font-semibold text-ink">{review.name}</p>
-                  <p className="text-meta">{review.role}</p>
+                  {review.role || review.source ? (
+                    <p className="text-meta">{[review.role, review.source ? `via ${review.source}` : ""].filter(Boolean).join(" · ")}</p>
+                  ) : null}
                 </div>
               </div>
             </article>
           </li>
         ))}
       </ul>
-      <div className="mt-4 flex gap-2">
+      {items.length > 1 ? <div className="mt-4 flex gap-2">
         <button type="button" className="review-nav" onClick={() => move(-1)} aria-label="Föregående omdöme">
           ←
         </button>
         <button type="button" className="review-nav" onClick={() => move(1)} aria-label="Nästa omdöme">
           →
         </button>
-      </div>
+      </div> : null}
     </div>
   );
 }

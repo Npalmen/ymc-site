@@ -10,7 +10,7 @@ export function Timeline({
   title?: string;
 }) {
   return (
-    <section className="bg-canvas py-14 sm:py-20" aria-labelledby="resa-rubrik">
+    <section className="bg-canvas py-[var(--space-section-y)]" aria-labelledby="resa-rubrik">
       <Container variant="reading">
         <h2 id="resa-rubrik" className="text-section">
           {title}

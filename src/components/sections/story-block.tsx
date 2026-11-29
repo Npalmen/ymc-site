@@ -27,7 +27,7 @@ export function StoryBlock({
 }) {
   const cutoutSrc = cutout ? cmsImageUrl(cutout, 1200, "max") : null;
   return (
-    <section className={`about-story bg-canvas pb-8 pt-2 sm:pb-12${cutoutSrc ? " about-story-cutout" : ""}`}>
+    <section className={`about-story bg-canvas pb-8 pt-[var(--space-page-top)] sm:pb-12${cutoutSrc ? " about-story-cutout" : ""}`}>
       {cutoutSrc ? <div className="about-swirl" aria-hidden>
         <svg viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice"><path d="M-100 580C200-120 800-180 1000 280S600 900 500 480 1400-200 1600 420M-80 700C260 0 700-70 850 270S680 740 610 480 1320 10 1550 560" fill="none" stroke="currentColor" strokeWidth="90" /></svg>
       </div> : null}

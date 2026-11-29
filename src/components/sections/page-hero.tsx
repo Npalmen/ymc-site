@@ -28,7 +28,7 @@ export function PageHero({
     ? [{ href: "/", label: "Hem" }, ...(trail ?? []), { href: path, label: currentLabel }]
     : [];
   return (
-    <section className="pb-4 pt-8 sm:pb-6 sm:pt-14">
+    <section className="pb-[var(--space-hero-end)] pt-[var(--space-page-top)]">
       {crumbs.length > 1 ? (
         <JsonLd
           data={{

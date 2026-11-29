@@ -32,6 +32,17 @@ export type ServiceGroup = {
   children: NavLink[];
 };
 
+/**
+ * Service groups whose sub pages are reached from the page itself, not from the header menus.
+ * Sånglektioner links straight to its page; visitors pick Steg för steg or Lektionspaket there.
+ */
+const pageOnlyGroups = new Set(["/tjanster/sanglektioner"]);
+
+/** Sub links to show under a service group in the header and mobile menu. The footer still lists every page. */
+export function menuChildren(group: ServiceGroup): NavLink[] {
+  return pageOnlyGroups.has(group.href.replace(/\/+$/, "")) ? [] : group.children;
+}
+
 /** Public IA from Biim, 2026. See ADR-004. */
 export const serviceGroups: ServiceGroup[] = [
   {

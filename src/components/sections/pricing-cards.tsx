@@ -27,9 +27,9 @@ export function PricingCards({
       {notice ? <p className="rounded-[var(--radius-card)] border border-dashed border-accent/50 bg-accent-soft px-4 py-3 text-body-sm text-ink">
         {notice}
       </p> : null}
-      <div className="mt-8 flex flex-col gap-12">
+      <div className={notice ? "pricing-grid mt-8" : "pricing-grid"}>
         {packages.map((pack) => (
-          <article key={pack.id} className="package-card">
+          <article key={pack.id} className="package-card flex flex-col">
             <div className="rounded-[var(--radius-card)] border border-border bg-surface px-5 py-6 sm:px-7">
               <h3 className="font-display text-[1.85rem] leading-tight text-ink"><RichLine parts={pack.title} /></h3>
               <p className="mt-3 max-w-prose text-body text-ink-muted">{pack.summary}</p>
@@ -45,7 +45,7 @@ export function PricingCards({
               <p className="mt-3 text-body-sm text-ink">{pack.note}</p>
               {pack.paymentInfo ? <p className="mt-1 text-body-sm text-ink-muted">{pack.paymentInfo}</p> : null}
             </div>
-            <ul className="mt-5 space-y-3 px-1">
+            <ul className="mt-5 flex-1 space-y-3 px-1">
               {pack.points.map((point) => (
                 <li key={point} className="flex gap-3 text-body">
                   <span className="mt-0.5 text-success" aria-hidden>

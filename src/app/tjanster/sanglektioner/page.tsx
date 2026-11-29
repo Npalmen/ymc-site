@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SingingPage() {
-  const [{ page, pedagogy, also, alsoEnabled, alsoTitle, alsoIntro, image, extraSections }, steps, packages] = await Promise.all([
+  const [{ page, pedagogy, also, alsoEnabled, alsoTitle, alsoIntro, alsoLink, image, extraSections }, steps, packages] = await Promise.all([
     loadSinging(),
     loadSteps(),
     loadPackages(),
@@ -57,7 +57,7 @@ export default async function SingingPage() {
         <PlaceholderFrame image={image} label={page.imageLabel} ratio="16/9" caption="Fyrislund · Uppsala" />
       </Container>
       <Pedagogy data={pedagogy} />
-      <section id="steg-for-steg" className="section-anchor bg-canvas py-16 sm:py-20">
+      <section id="steg-for-steg" className="section-anchor bg-canvas py-[var(--space-section-y)]">
         <Container>
           <Pill>{steps.eyebrow}</Pill>
           <h2 className="text-section mt-3 max-w-[14em]">
@@ -75,7 +75,7 @@ export default async function SingingPage() {
           </ol>
         </Container>
       </section>
-      <section id="lektionspaket" className="section-anchor bg-surface py-16 sm:py-20">
+      <section id="lektionspaket" className="section-anchor bg-surface py-[var(--space-section-y)]">
         <Container>
           <p className="text-meta">{packages.page.eyebrow}</p>
           <h2 className="text-section mt-3 max-w-[14em]">
@@ -87,25 +87,31 @@ export default async function SingingPage() {
           </div>
         </Container>
       </section>
-      {alsoEnabled ? <section id="pedagogik" className="section-anchor bg-canvas pb-8">
-        <Container>
-          <h2 className="font-display text-3xl"><RichLine parts={alsoTitle} /></h2>
-          {alsoIntro ? <p className="mt-3 max-w-xl text-body text-ink-muted">{alsoIntro}</p> : null}
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-            {also.map((item) => (
-              <li key={item.title} className="rounded-[var(--radius-card)] border border-border bg-surface p-5">
-                <h3 className="font-sans text-2xl font-semibold"><RichLine parts={item.title} /></h3>
-                <p className="mt-2 text-body-sm text-ink-muted">{item.body}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-8">
-            <Link href="/tjanster/utbildning" className="inline-flex min-h-11 items-center font-medium">
-              Vidare till utbildning →
-            </Link>
-          </p>
-        </Container>
-      </section> : null}
+      {alsoEnabled ? (
+        <section id="pedagogik" className="section-anchor bg-canvas py-[var(--space-section-y)]">
+          <Container>
+            <h2 className="font-display text-3xl sm:text-4xl"><RichLine parts={alsoTitle} /></h2>
+            {alsoIntro ? <p className="mt-3 max-w-xl text-body text-ink-muted">{alsoIntro}</p> : null}
+            {also.length ? (
+              <ul className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-5">
+                {also.map((item) => (
+                  <li key={item.key} className="rounded-[var(--radius-card)] border border-border bg-surface px-5 py-6 sm:px-7">
+                    {item.title ? <h3 className="font-sans text-2xl font-semibold leading-tight"><RichLine parts={item.title} /></h3> : null}
+                    {item.body ? <p className={item.title ? "mt-2 text-body-sm text-ink-muted" : "text-body-sm text-ink-muted"}>{item.body}</p> : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {alsoLink.label ? (
+              <p className={also.length ? "mt-8" : "mt-6"}>
+                <Link href={alsoLink.href} className="inline-flex min-h-11 items-center font-medium">
+                  {alsoLink.label} <span aria-hidden className="ml-1">→</span>
+                </Link>
+              </p>
+            ) : null}
+          </Container>
+        </section>
+      ) : null}
       <ExtraSections sections={extraSections} />
       <PlanningBlock defaultTopic="prova-pa" />
     </PageShell>

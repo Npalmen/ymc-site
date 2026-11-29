@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/sanity/rich.test.ts src/components/booking/booking-url.test.ts scripts/seed-keys.test.ts scripts/nov4.test.ts scripts/feedback-2.test.ts",
+    "test": "tsx --test src/sanity/rich.test.ts src/components/booking/booking-url.test.ts scripts/seed-keys.test.ts scripts/nov4.test.ts scripts/feedback-2.test.ts scripts/visibility.test.ts scripts/hero-background.test.ts scripts/reviews.test.ts",
     "sanity:seed": "tsx scripts/seed-sanity.ts",
     "cf:build": "opennextjs-cloudflare build",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",

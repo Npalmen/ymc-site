@@ -36,7 +36,7 @@ export default async function AboutPage() {
       <StoryBlock about={page} portrait={page.portrait} cutout={page.portraitCutout} />
       <Timeline items={page.timeline} title={page.timelineTitle} />
       <PrinciplesCard principles={page.principles} valuesLine={page.valuesLine} />
-      <section id="starlight" className="bg-canvas py-16 sm:py-20">
+      <section id="starlight" className="bg-canvas py-[var(--space-section-y)]">
         <Container>
           <div className="lg:grid lg:grid-cols-2 lg:items-center lg:gap-12">
             <div>

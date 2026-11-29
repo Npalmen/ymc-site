@@ -63,7 +63,7 @@ export const homePage = {
       { text: "." },
     ] satisfies RichLine,
     note: "",
-    linkLabel: "Läs verifierade omdömen på Trustpilot",
+    linkLabel: "Läs fler omdömen på Trustpilot",
   },
   founder: {
     eyebrow: "Om oss",

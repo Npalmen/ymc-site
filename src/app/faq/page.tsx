@@ -28,7 +28,7 @@ export default async function FaqRoute() {
     <PageShell>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <PageHero eyebrow={page.eyebrow} title={page.title} lede={page.lede} path="/faq" />
-      <Container className="pb-8">
+      <Container className="pb-[var(--space-section-y)]">
         <FaqList items={page.items} />
       </Container>
       <ExtraSections sections={page.extraSections} />

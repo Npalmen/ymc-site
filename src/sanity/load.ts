@@ -1,4 +1,7 @@
-import { reviewIntro, singingAlsoSection } from "@/content/feedback-2";
+import { alsoCards, optionalText, reviewIntro, safeHref, singingAlsoSection } from "@/content/feedback-2";
+import { heroImages, type HeroImages } from "@/content/home-hero";
+import { footerColumnsFrom, type FooterColumnDoc } from "@/content/footer";
+import { publicReviews, reviewLink, type PublicReview } from "@/content/reviews";
 import { pedagogy } from "@/content/pages/pedagogy";
 import { splitPrice, splitCoursePrice } from "@/content/pricing";
 import { isPublicHref } from "@/content/visibility";
@@ -9,7 +12,7 @@ import { bookingPage, contactPage, faqPage } from "@/content/pages/contact";
 import { distributionPage } from "@/content/pages/distribution";
 import { educationHub, productionCourse, songwritingCourse, type CoursePageContent } from "@/content/pages/education";
 import { homePage } from "@/content/pages/home";
-import { planningMeeting, planningTopics, reviewPlaceholders, type PlanningTopic } from "@/content/pages/shared";
+import { planningMeeting, planningTopics, type PlanningTopic } from "@/content/pages/shared";
 import {
   lessonPackages,
   packagesPage,
@@ -71,9 +74,13 @@ function extras(value: ExtraSection[] | null | undefined): ExtraSection[] {
     }));
 }
 
-function phoneHref(phone: string) {
-  const digits = phone.replace(/[^\d+]/g, "");
-  return digits.startsWith("+") ? `tel:${digits}` : `tel:+${digits}`;
+/** tel: link from a written number. Drops the "(0)" trunk prefix and turns Swedish 07… numbers into +467…. */
+export function phoneHref(phone: string) {
+  const digits = phone.replace(/\(0\)/g, "").replace(/[^\d+]/g, "");
+  if (digits.startsWith("+")) return `tel:${digits}`;
+  if (digits.startsWith("00")) return `tel:+${digits.slice(2)}`;
+  if (digits.startsWith("0")) return `tel:+46${digits.slice(1)}`;
+  return `tel:+${digits}`;
 }
 
 export const cmsReady = cache(async () => {
@@ -106,6 +113,15 @@ export const loadSite = cache(async (): Promise<SiteConfig> => {
     distributionEnabled?: boolean;
     feedback2Version?: number;
     footerAbout?: string;
+    footerAboutEnabled?: boolean;
+    footerStudioEnabled?: boolean;
+    footerAddressEnabled?: boolean;
+    footerPhoneEnabled?: boolean;
+    footerEmailEnabled?: boolean;
+    footerTrustpilotEnabled?: boolean;
+    footerCopyright?: string;
+    footerTrustpilotLabel?: string;
+    bookingFormHelpEnabled?: boolean;
     footerAddress?: string;
     footerStudio?: string;
     bookingFormHeading?: string;
@@ -122,18 +138,23 @@ export const loadSite = cache(async (): Promise<SiteConfig> => {
     communityEnabled: doc.communityEnabled === true,
     distributionEnabled: doc.distributionEnabled === true,
     footer: {
-      about: doc.footerAbout ?? (doc.feedback2Version === 1 ? "" : doc.description ?? site.footer.about),
-      address: doc.footerAddress ?? (doc.feedback2Version === 1 ? "" : [
+      about: doc.footerAboutEnabled === false ? "" : doc.footerAbout ?? (doc.feedback2Version === 1 ? "" : doc.description ?? site.footer.about),
+      address: doc.footerAddressEnabled === false ? "" : doc.footerAddress ?? (doc.feedback2Version === 1 ? "" : [
         text(doc.legalName, site.legalName),
         text(doc.postalStreet, site.addresses.registered.street),
         `${text(doc.postalCode, site.addresses.registered.postalCode)} ${text(doc.postalCity, site.addresses.registered.city)}`,
       ].join("\n")),
-      studio: doc.footerStudio ?? (doc.feedback2Version === 1 ? "" : site.footer.studio),
+      studio: doc.footerStudioEnabled === false ? "" : doc.footerStudio ?? (doc.feedback2Version === 1 ? "" : site.footer.studio),
+      copyright: text(doc.footerCopyright, site.footer.copyright),
+      trustpilotLabel: text(doc.footerTrustpilotLabel, site.footer.trustpilotLabel),
+      showPhone: doc.footerPhoneEnabled !== false,
+      showEmail: doc.footerEmailEnabled !== false,
+      showTrustpilot: doc.footerTrustpilotEnabled !== false,
     },
     bookingForm: {
       heading: text(doc.bookingFormHeading, site.bookingForm.heading),
       submitLabel: text(doc.bookingFormSubmit, site.bookingForm.submitLabel),
-      helpText: doc.bookingFormHelp ?? (doc.feedback2Version === 1 ? "" : site.bookingForm.helpText),
+      helpText: doc.bookingFormHelpEnabled === false ? "" : doc.bookingFormHelp ?? (doc.feedback2Version === 1 ? "" : site.bookingForm.helpText),
     },
     lineArt: hasCmsImage(doc.lineArt) ? cmsImageUrl(doc.lineArt, 1920, "max") : null,
     lineArtOpacity: Number.isFinite(doc.lineArtOpacity) ? Math.min(0.2, Math.max(0, doc.lineArtOpacity!)) : 0.06,
@@ -165,6 +186,7 @@ export const loadSite = cache(async (): Promise<SiteConfig> => {
     },
     social: {
       trustpilot: text(doc.trustpilot, site.social.trustpilot),
+      trustpilotConfigured: /^https:\/\//.test(doc.trustpilot?.trim() ?? ""),
     },
   };
 });
@@ -205,12 +227,12 @@ export const loadNavigation = cache(async (): Promise<LoadedNav> => {
   }
   const [services, menu] = await Promise.all([
     sanityFetch<ServiceDoc[] | null>(
-      `*[_type == "service" && showInMenu != false] | order(order asc){
+      `*[_type == "service"] | order(order asc){
         title, "slug": slug.current, href, description, group, parentSlug, order, showInMenu
       }`,
     ),
-    sanityFetch<{ bookingLabel?: string; menuLinks?: NavLink[] } | null>(
-      `*[_id == "siteSettings"][0]{ bookingLabel, menuLinks[]{ label, href } }`,
+    sanityFetch<{ bookingLabel?: string; menuLinks?: NavLink[]; footerColumns?: FooterColumnDoc[] } | null>(
+      `*[_id == "siteSettings"][0]{ bookingLabel, menuLinks[]{ label, href }, footerColumns[]{ title, links[]{ label, href } } }`,
     ),
   ]);
   const links = (menu?.menuLinks ?? topLinks).filter((link) => link.label && isPublicHref(link.href, settings.communityEnabled, settings.distributionEnabled));
@@ -218,10 +240,13 @@ export const loadNavigation = cache(async (): Promise<LoadedNav> => {
     label: text(menu?.bookingLabel, bookingNavigation.label),
     href: bookingNavigation.href,
   };
-  const publicServices = (services ?? []).filter((item) => isPublicHref(item.href, settings.communityEnabled, settings.distributionEnabled));
+  // "Visa i menyn" off hides the service everywhere the menu is used. The code menu is only a fallback
+  // when Sanity has no services at all, so hiding every service never brings the defaults back.
+  const hasServiceDocs = Boolean(services?.length);
+  const publicServices = (services ?? []).filter((item) => item.showInMenu !== false && isPublicHref(item.href, settings.communityEnabled, settings.distributionEnabled));
   const roots = publicServices.filter((item) => !item.parentSlug);
   const groups: ServiceGroup[] =
-    roots.length > 0
+    hasServiceDocs
       ? roots.map((root) => ({
           label: root.title,
           href: root.href,
@@ -239,21 +264,27 @@ export const loadNavigation = cache(async (): Promise<LoadedNav> => {
     serviceGroups: groups,
     topLinks: links,
     booking,
-    footerColumns: [
-      { title: "Tjänster", links: serviceLinks },
-      {
-        title: settings.shortName,
-        links: [...links, booking, { label: "Alla tjänster", href: "/tjanster" }],
-      },
-    ],
+    // Columns written in Sanity (Sidfot) win; the generated columns below are only the fallback.
+    footerColumns: footerColumnsFrom(
+      menu?.footerColumns,
+      [
+        { title: "Tjänster", links: serviceLinks },
+        {
+          title: settings.shortName,
+          links: [...links, booking, { label: "Alla tjänster", href: "/tjanster" }],
+        },
+      ],
+      (href) => isPublicHref(href, settings.communityEnabled, settings.distributionEnabled),
+    ),
   };
 });
 
 export type LoadedHome = typeof homePage & {
-  hero: (typeof homePage.hero) & { image: CmsImage | null };
+  hero: (typeof homePage.hero) & { image: CmsImage | null; images: HeroImages };
   founder: (typeof homePage.founder) & { image: CmsImage | null };
   soul: (typeof homePage.soul) & { image: CmsImage | null };
-  reviewItems: { id: string; quote: string; name: string; role: string; rating: number | null; placeholder: boolean }[];
+  reviewItems: PublicReview[];
+  reviewLink: { href: string; label: string } | null;
   extraSections: ExtraSection[];
 };
 
@@ -261,10 +292,11 @@ export const loadHome = cache(async (): Promise<LoadedHome> => {
   const settings = await loadSite();
   const base: LoadedHome = {
     ...homePage,
-    hero: { ...homePage.hero, image: null },
+    hero: { ...homePage.hero, image: null, images: heroImages(null) },
     founder: { ...homePage.founder, image: null },
     soul: { ...homePage.soul, image: null },
-    reviewItems: reviewPlaceholders.map((item) => ({ ...item, rating: null, placeholder: true })),
+    reviewItems: [],
+    reviewLink: null,
     extraSections: [],
   };
   if (!(await cmsReady())) return base;
@@ -281,6 +313,9 @@ export const loadHome = cache(async (): Promise<LoadedHome> => {
       imageLabel?: string;
       imageCaption?: string;
       image?: CmsImage;
+      backgroundImage?: CmsImage;
+      imageFramed?: boolean;
+      layoutVersion?: number;
     };
     paths?: LoadedHome["paths"];
     communityLabel?: string;
@@ -298,7 +333,7 @@ export const loadHome = cache(async (): Promise<LoadedHome> => {
       darkCtaLabel?: string;
       darkCtaHref?: string;
     };
-    reviews?: { eyebrow?: string; title?: string; note?: string; linkLabel?: string };
+    reviews?: { eyebrow?: string; title?: string; note?: string; linkLabel?: string; linkEnabled?: boolean; featured?: string[] };
     founder?: {
       eyebrow?: string;
       title?: string;
@@ -311,16 +346,16 @@ export const loadHome = cache(async (): Promise<LoadedHome> => {
     close?: { title?: string; body?: string };
     extraSections?: ExtraSection[];
   } | null>(`*[_id == "homePage"][0]{
-    hero{ eyebrow, title, lede, primaryLabel, primaryHref, secondaryLabel, secondaryHref, meta, imageLabel, imageCaption, image{${imageProjection}} },
+    hero{ eyebrow, title, lede, primaryLabel, primaryHref, secondaryLabel, secondaryHref, meta, imageLabel, imageCaption, imageFramed, layoutVersion, image{${imageProjection}}, backgroundImage{${imageProjection}} },
     paths[]{ n, title, note, href },
     communityLabel, communityHref,
     soul{ eyebrow, title, lede, points, imageLabel, image{${imageProjection}}, darkLabel, darkTitle, darkBody, darkCtaLabel, darkCtaHref },
-    reviews{ eyebrow, title, note, linkLabel },
+    reviews{ eyebrow, title, note, linkLabel, linkEnabled, "featured": featured[]._ref },
     founder{ eyebrow, title, body, imageLabel, ctaLabel, ctaHref, image{${imageProjection}} },
     close{ title, body },
     extraSections[]{ heading, text, image{${imageProjection}} }
   }`);
-  const reviews = await loadReviews();
+  const reviews = await loadReviews(doc?.reviews?.featured ?? null);
   if (!doc) return { ...base, reviewItems: reviews };
   const hero = doc.hero;
   const soul = doc.soul;
@@ -343,6 +378,7 @@ export const loadHome = cache(async (): Promise<LoadedHome> => {
       imageLabel: text(hero?.imageLabel, base.hero.imageLabel),
       imageCaption: text(hero?.imageCaption, base.hero.imageCaption),
       image: imageOf(hero?.image),
+      images: heroImages({ image: imageOf(hero?.image), backgroundImage: imageOf(hero?.backgroundImage), imageFramed: hero?.imageFramed, layoutVersion: hero?.layoutVersion }),
     },
     paths: (doc.paths?.length ? doc.paths : base.paths).filter((item) => isPublicHref(item.href, settings.communityEnabled, settings.distributionEnabled)),
     communityLink: {
@@ -388,33 +424,26 @@ export const loadHome = cache(async (): Promise<LoadedHome> => {
       body: text(doc.close?.body, base.close.body),
     },
     reviewItems: reviews,
+    // The link reuses Webbplatsinställningar → Trustpilot-länk and only shows when that field is filled in.
+    reviewLink:
+      doc.reviews?.linkEnabled === false || !settings.social.trustpilotConfigured
+        ? null
+        : reviewLink(settings.social.trustpilot, doc.reviews?.linkLabel, base.reviews.linkLabel),
     extraSections: extras(doc.extraSections),
   };
 });
 
-export const loadReviews = cache(async () => {
-  const fallback = reviewPlaceholders.map((item) => ({
-    ...item,
-    rating: null as number | null,
-    placeholder: true,
-  }));
-  if (!(await cmsReady())) return fallback;
+export const loadReviews = cache(async (featuredIds?: readonly string[] | null): Promise<PublicReview[]> => {
+  // No placeholders fall back from code: without real reviews the homepage section is hidden.
+  if (!(await cmsReady())) return [];
   const docs = await sanityFetch<
-    { id: string; quote: string; name: string; role?: string; rating?: number | null; placeholder?: boolean }[] | null
+    { id: string; quote?: string; name?: string; role?: string; source?: string; rating?: number | null; placeholder?: boolean; show?: boolean }[] | null
   >(
-    `*[_type == "review"] | order(order asc){
-      "id": _id, quote, name, role, rating, placeholder
+    `*[_type == "review" && !(_id in path("drafts.**"))] | order(order asc, _createdAt asc){
+      "id": _id, quote, name, role, source, rating, placeholder, show
     }`,
   );
-  if (!docs) return fallback;
-  return docs.map((item) => ({
-    id: item.id,
-    quote: item.quote,
-    name: item.name,
-    role: item.role ?? "",
-    rating: item.rating ?? null,
-    placeholder: item.placeholder !== false,
-  }));
+  return publicReviews(docs, featuredIds);
 });
 
 export const loadPackages = cache(async () => {
@@ -454,7 +483,7 @@ export const loadPackages = cache(async () => {
       eyebrow: text(page?.eyebrow, packagesPage.eyebrow),
       title: richField(page?.title, packagesPage.title),
       lede: text(page?.lede, packagesPage.lede),
-      priceNotice: text(page?.priceNotice, packagesPage.priceNotice),
+      priceNotice: page ? page.priceNotice?.trim() ?? "" : packagesPage.priceNotice,
     },
     packages:
       packages?.map((item) => ({
@@ -474,7 +503,17 @@ export const loadPackages = cache(async () => {
 });
 
 export const loadSinging = cache(async () => {
-  const base = { page: singingPage, pedagogy, also: singingAlso, alsoEnabled: singingAlsoSection.enabled, alsoTitle: singingAlsoSection.title, alsoIntro: singingAlsoSection.intro, image: null as CmsImage | null, extraSections: [] as ExtraSection[] };
+  const base = {
+    page: singingPage,
+    pedagogy,
+    also: alsoCards(null, singingAlso),
+    alsoEnabled: singingAlsoSection.enabled,
+    alsoTitle: singingAlsoSection.title,
+    alsoIntro: singingAlsoSection.intro,
+    alsoLink: { label: singingAlsoSection.link.label, href: singingAlsoSection.link.href },
+    image: null as CmsImage | null,
+    extraSections: [] as ExtraSection[],
+  };
   if (!(await cmsReady())) return base;
   const doc = await sanityFetch<{
     eyebrow?: string;
@@ -484,16 +523,19 @@ export const loadSinging = cache(async () => {
     image?: CmsImage;
     metaDescription?: string;
     pedagogy?: typeof pedagogy;
-    also?: { _key?: string; title: string; body: string }[];
+    also?: { _key?: string; title?: string; body?: string }[] | null;
     alsoEnabled?: boolean;
     alsoTitle?: string;
     alsoIntro?: string;
+    alsoLinkEnabled?: boolean;
+    alsoLinkLabel?: string;
+    alsoLinkHref?: string;
     extraSections?: ExtraSection[];
   } | null>(`*[_id == "singingPage"][0]{
     eyebrow, title, lede, imageLabel, metaDescription,
     image{${imageProjection}},
     pedagogy{ eyebrow, title, lede, points[]{ "id": _key, icon, title, body } },
-    alsoEnabled, alsoTitle, alsoIntro, also[]{ _key, title, body },
+    alsoEnabled, alsoTitle, alsoIntro, alsoLinkEnabled, alsoLinkLabel, alsoLinkHref, also[]{ _key, title, body },
     extraSections[]{ heading, text, image{${imageProjection}} }
   }`);
   if (!doc) return base;
@@ -512,10 +554,14 @@ export const loadSinging = cache(async () => {
       lede: text(doc.pedagogy?.lede, pedagogy.lede),
       points: doc.pedagogy?.points?.length ? doc.pedagogy.points : pedagogy.points,
     },
-    also: doc.also ?? singingAlso,
+    also: alsoCards(doc.also, singingAlso),
     alsoEnabled: doc.alsoEnabled !== false,
     alsoTitle: text(doc.alsoTitle, base.alsoTitle),
-    alsoIntro: doc.alsoIntro ?? "",
+    alsoIntro: doc.alsoIntro?.trim() ? doc.alsoIntro : "",
+    alsoLink: {
+      label: optionalText(doc.alsoLinkEnabled, doc.alsoLinkLabel, base.alsoLink.label),
+      href: safeHref(doc.alsoLinkHref, base.alsoLink.href),
+    },
     image: imageOf(doc.image),
     extraSections: extras(doc.extraSections),
   };

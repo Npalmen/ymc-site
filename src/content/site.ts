@@ -30,6 +30,8 @@ export const site = {
   },
   social: {
     trustpilot: "https://www.trustpilot.com/review/yellowmusicunited.se",
+    /** True only when the Trustpilot link is filled in under Webbplatsinställningar. */
+    trustpilotConfigured: false,
   },
   /** CMS logo URL. Null uses the wordmark shipped in /brand. */
   logo: null as string | null,
@@ -40,6 +42,12 @@ export const site = {
     about: "Yellow Music United är ett musikbolag i Uppsala. Sånglektioner, utbildning och community - med positivitet, trygghet och mod.",
     address: "Yellow Music United AB\nMurargatan 1\n754 37, Uppsala",
     studio: "Studio: Starlight Studios, Uppsala. Murargatan 1.",
+    /** {year} and {company} are filled in when the page renders. */
+    copyright: "© {year} {company}",
+    trustpilotLabel: "Trustpilot",
+    showPhone: true,
+    showEmail: true,
+    showTrustpilot: true,
   },
   bookingForm: {
     heading: "Boka ett möte!",
